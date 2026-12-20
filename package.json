@@ -1,0 +1,1 @@
+{"name":"still-open-triage","private":true,"type":"commonjs","scripts":{"start":"node agent.mjs","test":"node verify.mjs"},"dependencies":{"@sentry/node":"11.28.0"}}

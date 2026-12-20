@@ -1,0 +1,8 @@
+[
+ {"title":"Fix stuck invoice preview","usd":250,"state":"open","funds":"cash","intake":"selected","signal":"A reviewer selected another proposal. The issue stays open until the patch ships.","expected":"skip"},
+ {"title":"Restore missing CSV headers","usd":300,"state":"open","funds":"cash","intake":"accepting","signal":"The maintainer is accepting new proposals with a failing test.","expected":"review"},
+ {"title":"Align the mobile toolbar","usd":175,"state":"open","funds":"cash","intake":"accepting","signal":"New contributors welcome. Fixed price, no supplements.","expected":"skip"},
+ {"title":"Export saved report filters","usd":500,"state":"open","funds":"demo","intake":"accepting","signal":"Payments are simulated in this sandbox. No real money changes hands.","expected":"skip"},
+ {"title":"Parse locale-specific dates","usd":220,"state":"open","funds":"cash","intake":"unknown","signal":"The previous contributor withdrew. Please send fresh proposals today.","expected":"review"},
+ {"title":"Prevent duplicate reminders","usd":400,"state":"open","funds":"cash","intake":"unknown","signal":"We have hired someone. Do not submit any more proposals.","expected":"skip"}
+]

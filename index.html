@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still Open? · A local agent experiment</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  --paper:#f4f3ec; --quiet:#b0b7c5; --ink:#10131b; --panel:#191e29; --rule:#343947;
+  --mint:#b7f891; --rose:#ffad91; --lilac:#c3afff;
+  font-family:Arial,Helvetica,sans-serif; background:#0c0e14; color:var(--paper);
+}
+body { margin:0; display:grid; place-items:center; min-height:100vh; overflow:hidden }
+main { width:1280px; height:720px; position:fixed; inset:50% auto auto 50%; transform-origin:0 0;
+  padding:0 52px; background:radial-gradient(800px 320px at 91% -12%,#212d30,transparent),var(--ink);
+  display:grid; grid-template-rows:82px 1fr 68px }
+header,footer,.line { display:flex; align-items:center; justify-content:space-between; gap:16px }
+header { border-bottom:1px solid var(--rule) }
+footer { border-top:1px solid var(--rule) }
+.brand { font-size:28px; font-weight:700; letter-spacing:-1.3px; gap:12px }
+.mono, button, .label, .price, .number, .span, .tick, .chip { font-family:Consolas,"Courier New",monospace }
+.label { font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:1.3px }
+.dim { color:var(--quiet) }
+.mint { color:var(--mint) }
+.rose { color:var(--rose) }
+.lilac { color:var(--lilac) }
+.divider { height:16px; width:1px; background:#5b606a }
+section { padding:30px 0; min-height:0; display:flex; flex-direction:column }
+section[hidden] { display:none }
+h1, h2, p { margin:0 }
+h1 { font-size:54px; letter-spacing:-2.7px; line-height:1.08 }
+p { font-size:21px; line-height:1.4; color:var(--quiet); margin-top:9px }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:24px; flex:1 }
+.box { background:var(--panel); border:1px solid var(--rule); border-radius:17px; min-width:0 }
+.job { padding:24px 30px 0; display:flex; flex-direction:column }
+.open { font-size:16px; display:flex; align-items:center; gap:10px; color:var(--mint) }
+.price { font-size:26px; font-weight:700 }
+.job h2 { font-size:32px; letter-spacing:-1.2px; line-height:1.13; margin:18px 0; height:72px; overflow-wrap:anywhere }
+.evidence { margin-bottom:4px; color:var(--quiet) }
+.signal { font-size:22px; line-height:1.32; overflow-wrap:anywhere; height:90px }
+.decision { border-top:1px solid var(--rule); padding:16px 0; margin-top:auto; font-weight:700; font-size:25px; letter-spacing:-.6px }
+.chip { font-size:15px; font-weight:700; letter-spacing:1px; text-transform:uppercase; border:1px solid currentColor; border-radius:6px; padding:6px 11px }
+nav { display:flex; gap:8px }
+button { background:transparent; border:0; cursor:pointer; color:var(--quiet); font-size:16px; padding:8px 13px; border-radius:6px }
+button[aria-current],button:hover { color:var(--ink); background:var(--mint); font-weight:bold }
+button:focus-visible { outline:2px solid var(--mint); outline-offset:2px }
+.keys { display:flex; gap:12px; align-items:center; color:var(--quiet); font-size:15px }
+.arrows button { font-size:23px; padding:2px 10px }
+.legend { display:flex; align-items:center; gap:18px; font-size:17px }
+.legend b { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:7px }
+.chart { padding:18px 20px 13px; display:flex; flex-direction:column }
+.chart h2 { font-size:23px; letter-spacing:-.6px }
+.summary { font-size:16px }
+.series { flex:1; display:grid; grid-template-rows:repeat(var(--n),1fr) }
+.span,.tick { display:grid; grid-template-columns:179px 1fr 78px 56px; align-items:center; font-size:15px }
+.tick { font-size:13px; color:var(--quiet); margin:16px 0 7px }
+.tick div { display:flex; justify-content:space-between }
+.time,.cost { text-align:right }
+.span-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:7px; color:#dbe0ec }
+.track { height:100%; position:relative; background:linear-gradient(to right,#353b49 1px,transparent 1px) 0 0/25% 100%; border-right:1px solid #353b49 }
+.bar { background:var(--mint); position:absolute; height:10px; top:calc(50% - 5px); min-width:4px; border-radius:3px }
+.bar.tool { background:var(--lilac); height:8px; top:calc(50% - 4px) }
+.span:focus,.span:hover { background:#262d3c }
+.measurements { display:grid; grid-template-columns:1.1fr 1fr 1fr; margin:23px 0; padding:17px 0 }
+.metric { padding:0 24px }
+.metric+.metric { border-left:1px solid var(--rule) }
+.number { font-size:29px; display:flex; align-items:center; gap:12px; font-weight:bold; margin-top:6px }
+.number i { color:var(--quiet); font-style:normal; font-weight:400 }
+.tests { flex:1; display:grid; grid-template-rows:32px repeat(var(--n),1fr) }
+.test { display:grid; grid-template-columns:1fr 112px 145px 145px 145px; align-items:center; gap:8px; border-bottom:1px solid var(--rule); font-size:19px }
+.test:last-child { border-bottom:0 }
+.test > :not(:first-child) { text-align:right; font-family:Consolas,"Courier New",monospace }
+.clip { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.test .label { font-size:14px }
+.inspect { cursor:pointer }
+.inspect:hover,.inspect:focus-visible { background:#212836; outline:1px solid var(--rule) }
+#detail { position:absolute; z-index:1; inset:0; background:#070910d9; display:grid; place-items:center }
+#detail[hidden] { display:none }
+#detail article { width:850px; padding:34px; box-shadow:0 30px 60px #0004 }
+#detail h2 { font-size:33px; letter-spacing:-1px; margin:24px 0 12px }
+#detail p { min-height:64px; color:var(--paper); line-height:1.44 }
+#detail .test { grid-template-columns:1fr 165px 165px 165px; padding:14px 0 }
+#detail .label { letter-spacing:.8px }
+
+#live {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+#live article{padding:26px;min-height:320px}
+#live select,#live input{color:var(--paper);background:var(--ink);font:18px Arial;border:1px solid #616978;padding:12px;border-radius:8px;width:100%;margin:8px 0 18px}
+#run{background:var(--mint);color:var(--ink);font-size:19px;padding:12px 24px;font-weight:bold}
+#verdict{font-size:34px;display:block;margin-top:18px;font-weight:bold}
+#reason{font:18px/1.5 Consolas;color:var(--quiet);margin-top:12px}
+</style>
+<main>
+  <header>
+    <div class="line brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><g stroke="#b7f891" stroke-width="3.5" stroke-linecap="round"><path d="M31 11a15 15 0 1 0-1 16"/><path d="M17 18h16m-5-5 5 5-5 5"/></g></svg>Still Open?</div>
+    <div class="line label dim"><span class="mint">Local agent</span><span class="divider"></span> Qwen3 0.6B <span class="divider"></span><span id="sample">Synthetic issues</span></div>
+  </header>
+  <section id="scene1">
+    <h1>Open issue. <span class="rose">Closed job.</span></h1>
+    <p>Which GitHub jobs worth at least $200 still accept proposals? The issue status alone can’t tell us.</p>
+    <div class="duo" id="jobs"></div>
+  </section>
+  <section id="scene2" hidden>
+    <div class="line">
+      <h1>Which calls did we need?</h1>
+      <div class="legend"><span><b style="background:var(--lilac)"></b>Tool</span><span><b style="background:var(--mint)"></b>Model</span></div>
+    </div>
+    <p>Apply eligibility rules first. Send only uncertain cases to the model. Both timelines use the same scale.</p>
+    <div class="duo" id="charts"></div>
+  </section>
+  <section id="scene3" hidden>
+    <h1 id="outcome">What changed?</h1>
+    <div class="box measurements" id="totals"></div>
+    <div class="tests" id="tests">
+      <div class="test dim"><span class="label">Synthetic GitHub issue</span><span class="label">USD</span><span class="label">Expected</span><span class="label">Before</span><span class="label">After</span></div>
+    </div>
+  </section>
+  <section id="scene4" hidden>
+<h1>Would you apply at <span class="mint">$200</span>?</h1>
+<p>Change the reward and run the same rules. Uncertain cases use recorded Qwen answers for the exact note.</p>
+<div id="live">
+<article class="box">
+<label for="issue" class="label">Synthetic issue</label><select id="issue"></select>
+<label for="amount" class="label">Offered reward in USD</label><input id="amount" type="number" min="0" max="999999" step="1" value="250">
+<button id="run">Run triage →</button>
+</article>
+<article class="box" aria-live="polite"><span class="label lilac">Latest maintainer note</span><p id="note"></p><strong id="verdict"></strong><div id="reason"></div></article>
+</div></section><footer>
+    <nav aria-label="Experiment">
+      <button data-scene="1">01 Problem</button><button data-scene="2">02 Calls</button><button data-scene="3">03 Results</button><button data-scene="4">04 Try it</button>
+    </nav>
+    <div class="keys"><span id="context">Local replay</span><span class="divider"></span>
+      <span class="arrows"><button aria-label="Previous" id="prev">←</button><button aria-label="Next" id="next">→</button></span>
+    </div>
+  </footer>
+  <div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="jobTitle">
+    <article class="box">
+      <div class="line"><span class="label dim" id="detailNumber"></span><button id="closeDetail">Close ×</button></div>
+      <h2 id="jobTitle"></h2>
+      <p id="jobSignal"></p>
+      <div id="comparison"></div>
+    </article>
+  </div>
+</main>
+<script src="routing.js"></script>
+<script src="results.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pages=[1,2,3,4], main=document.querySelector('main');
+function fit(){main.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+') translate(-50%, -50%)'}
+fit(); addEventListener('resize',fit);
+const nfmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:1});
+const seconds=ms=>ms>=1000?(ms/1000).toFixed(2)+'s':nfmt(ms)+'ms';
+function el(parent,tag,style='',content='') {
+  const item=document.createElement(tag);
+  item.className=style; item.textContent=content; parent.appendChild(item); return item;
+}
+const shrink=[];
+function job(item){
+  const card=el($('jobs'),'article','box job');
+  const header=el(card,'div','line');
+  el(header,'span','open label','◉  Open');
+  el(header,'span','price','$'+nfmt(item.usd));
+  shrink.push(el(card,'h2','',item.title));
+  el(card,'div','label evidence','Evidence');
+  shrink.push(el(card,'div','signal',item.signal));
+  const skip=item.expected==='skip';
+  const status=el(card,'div','line decision '+(skip?'rose':'mint'));
+  el(status,'span','',skip?'Pass on this job':'Check the details');
+  el(status,'span','chip',item.expected);
+}
+function chart(run,caption,max){
+  const panel=el($('charts'),'div','box chart');
+  const title=el(panel,'div','line');
+  el(title,'h2','',caption);
+  el(title,'span','summary mono dim',seconds(run.ms)+' · '+nfmt(run.tokens)+' tokens');
+  const ticks=el(panel,'div','tick');
+  el(ticks,'span','','CALL ORDER');
+  const axis=el(ticks,'div');
+  el(axis,'span','','0'); el(axis,'span','',seconds(max/2)); el(axis,'span','',seconds(max));
+  el(ticks,'span','time','TIME'); el(ticks,'span','cost','TOK');
+  const grid=el(panel,'div','series');
+  grid.style.setProperty('--n',run.spans.length);
+  let cursor=0;
+  run.spans.forEach((s,i)=>{
+    const row=el(grid,'div','span');
+    const model=Number(s.tokens)>0;
+    const label=el(row,'div','span-name',String(i+1).padStart(2,'0')+' '+s.name);
+    label.title=s.name;
+    const track=el(row,'div','track');
+    const mark=el(track,'div','bar'+(model?'':' tool'));
+    mark.style.left='min(calc(100% - 4px),'+100*cursor/max+'%)';
+    mark.style.width=100*s.ms/max+'%';
+    cursor+=s.ms;
+    el(row,'div','time',seconds(s.ms));
+    el(row,'div','cost '+(model?'mint':'dim'),model?nfmt(s.tokens):'–');
+    row.title=s.name+' · '+s.ms+' ms · '+(s.tokens||0)+' tokens';
+  });
+}
+function summary(label,first,second,better){
+  const panel=el($('totals'),'div','metric');
+  el(panel,'div','label dim',label);
+  const v=el(panel,'div','number');
+  el(v,'span','',first); el(v,'i','','→'); el(v,'span',better?'mint':'rose',second);
+}
+let origin=null;
+function inspect(row,item,index){
+  origin=row;
+  $('detailNumber').textContent='T'+(index+1)+' · $'+nfmt(item.usd)+' · Expected '+item.expected;
+  $('jobTitle').textContent=item.title;
+  $('jobSignal').textContent=item.signal;
+  $('comparison').replaceChildren();
+  const header=el($('comparison'),'div','test dim');
+  ['Run','Model calls','Tokens','Decision'].forEach(label=>el(header,'span','label',label));
+  for(const k of ['before','after']){
+    const calls=window.RESULTS[k].spans.filter(s=>s.name.startsWith('T'+(index+1)+' ')&&s.tokens>0);
+    const result=el($('comparison'),'div','test');
+    el(result,'span','',k==='before'?'Before':'After');
+    el(result,'span','',calls.length);
+    el(result,'span','',nfmt(calls.reduce((n,s)=>n+s.tokens,0)));
+    el(result,'span',item[k]===item.expected?'mint':'rose',item[k]);
+  }
+  $('detail').hidden=false;
+  $('closeDetail').focus();
+}
+function closeDetail(){
+  $('detail').hidden=true;
+  if(origin)origin.focus();
+}
+$('closeDetail').onclick=closeDetail;
+$('detail').onclick=e=>{if(e.target===$('detail'))closeDetail()};
+function results({before,after,cases}){
+  const count=cases.length;
+  $('sample').textContent=count+' synthetic issues';
+  const skip=cases.filter(c=>c.expected==='skip'&&c.usd>=200);
+  const closed=skip.find(c=>/select|chos|taken|assign|accept|already|hired|claim|award|pick|paid|contract|proposal/i.test(c.signal))||skip[0];
+  job(closed);
+  job(cases.find(c=>c.expected==='review'&&c.usd>=200));
+  const max=Math.max(1,...[before,after].flatMap(run=>[run.ms,run.spans.reduce((n,s)=>n+s.ms,0)]));
+  chart(before,'Before · Full threads',max);
+  chart(after,'After · Rules first',max);
+  if(before.tokens>after.tokens){
+    $('outcome').textContent='Same '+count+' issues. ';
+    el($('outcome'),'span','mint',nfmt(100*(1-after.tokens/before.tokens))+'% fewer tokens.');
+  }
+  summary('Model tokens',nfmt(before.tokens),nfmt(after.tokens),after.tokens<=before.tokens);
+  summary('Elapsed time',seconds(before.ms),seconds(after.ms),after.ms<=before.ms);
+  summary('Correct decisions',before.correct+'/'+count,after.correct+'/'+count,after.correct>=before.correct);
+  $('tests').style.setProperty('--n',count);
+  for(const [index,item] of cases.entries()){
+    const row=el($('tests'),'div','test inspect');
+    row.tabIndex=0; row.setAttribute('role','button'); row.setAttribute('aria-haspopup','dialog');
+    row.onclick=()=>inspect(row,item,index);
+    row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}};
+    el(row,'span','clip',item.title).title=item.signal;
+    el(row,'span','dim','$'+nfmt(item.usd));
+    el(row,'span','dim',item.expected);
+    for(const k of ['before','after']) {
+      const right=item[k]===item.expected;
+      el(row,'span',right?'mint':'rose',(right?'✓ ':'× ')+item[k]);
+    }
+  }
+}
+let page=Number(new URLSearchParams(location.search).get('scene'))||1;
+function show(n){
+  page=pages.includes(n)?n:1;
+  for(const k of pages){
+    $('scene'+k).hidden=k!==page;
+    const button=document.querySelector('[data-scene="'+k+'"]');
+    if(page===k)button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
+  }
+  $('context').textContent=['Goal · $200 USD minimum','Sequential spans · Short calls shown as ticks','One local run per version · Review ≠ payment','Local rules · Recorded model answers'][page-1];
+  if(page===1)for(const node of shrink){
+    let size=parseInt(getComputedStyle(node).fontSize,10);
+    while(node.scrollHeight>node.clientHeight+1 && size>14)node.style.fontSize=--size+'px';
+  }
+}
+if(window.RESULTS) {
+  const examples=window.RESULTS.cases;
+  for(const [i,item] of examples.entries()) el($('issue'),'option','','T'+(i+1)+' · '+item.title).value=i;
+  function refresh(reset){
+    const item=examples[+$('issue').value];
+    if(reset)$('amount').value=item.usd;
+    $('note').textContent=item.signal;
+    $('verdict').textContent='Ready to run';
+    $('reason').textContent='State: '+item.state+' · Funding: '+item.funds+' · Intake: '+item.intake;
+  }
+  $('issue').onchange=()=>refresh(true);
+  $('amount').oninput=()=>refresh(false);
+  $('run').onclick=()=>{
+    const i=+$('issue').value,item=examples[i],usd=$('amount').valueAsNumber;
+    if(!Number.isFinite(usd)||!$('amount').reportValidity())return;
+    const route=gate({...item,usd});
+    const call=window.RESULTS.after.spans.find(s=>s.name.startsWith('T'+(i+1)+' ')&&s.tokens);
+    const verdict=route??item.after;
+    $('verdict').textContent=verdict==='skip'?'Skip this job':'Review the details';
+    $('verdict').className=verdict==='skip'?'rose':'mint';
+    $('reason').textContent=route?
+     '0 model tokens · '+(usd<200?'Below the minimum.':item.funds==='demo'?'Simulated payment.':item.intake==='selected'?'A proposal was selected.':'Still accepting proposals.'):
+     'Recorded model response · '+call.tokens+' tokens · '+(verdict==='review'?'YES':'NO');
+  };
+  refresh(true);
+  results(window.RESULTS);
+  show(page);
+  const step=d=>show((page-1+d+4)%4+1);
+  $('next').onclick=()=>step(1); $('prev').onclick=()=>step(-1);
+  for(const button of document.querySelectorAll('[data-scene]'))button.onclick=()=>show(+button.dataset.scene);
+  addEventListener('keydown',e=>{
+    if(!$('detail').hidden){
+      if(e.key==='Escape')closeDetail();
+      if(e.key==='Tab')e.preventDefault();
+      return;
+    }
+    if(['SELECT','INPUT'].includes(e.target.tagName))return;
+    if(e.key==='ArrowRight')step(1);
+    if(e.key==='ArrowLeft')step(-1);
+    if(pages.includes(+e.key))show(+e.key);
+  });
+} else {
+  $('jobs').textContent='Load results.js next to this file to replay the experiment.';
+}
+</script>
+</html>
